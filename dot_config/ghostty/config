@@ -1,0 +1,9 @@
+# Ghostty config (key = value)
+# https://ghostty.org/docs/config
+
+# Example sane defaults
+font-size = 12
+confirm-close-surface = false
+
+# Theme (uncomment to set)
+# theme = "Builtin Light"

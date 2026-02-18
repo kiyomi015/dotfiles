@@ -1,0 +1,47 @@
+[user]
+  name = {{ .git_name | quote }}
+  email = {{ .git_email | quote }}
+
+[core]
+  editor = vim
+  pager = less -FRSX
+
+[init]
+  defaultBranch = main
+
+[column]
+  ui = auto
+
+[branch]
+  sort = -committerdate
+
+[tag]
+  sort = version:refname
+
+[help]
+  autocorrect = prompt
+
+[commit]
+  verbose = true
+
+[pull]
+  rebase = true
+
+[push]
+  default = simple
+  autoSetupRemote = true
+  followTags = true
+
+[fetch]
+  prune = true
+  pruneTags = true
+
+[diff]
+  algorithm = histogram
+  colorMoved = zebra
+  mnemonicPrefix = true
+  renames = true
+
+[rerere]
+  enabled = true
+  autoupdate = true

@@ -1,0 +1,26 @@
+# Core
+redhat.ansible
+redhat.vscode-yaml
+ms-azuretools.vscode-docker
+karmakars.podman-status-monitor
+hangxingliu.vscode-systemd-support
+
+# Lint/format/run
+# ESLint
+# Prettier
+# Code Runner
+# Python
+
+dbaeumer.vscode-eslint
+prettier.prettier-vscode
+formulahendry.code-runner
+ms-python.python
+ms-python.vscode-pylance
+
+# Recommended extras
+# GitLens
+
+eamodio.gitlens
+
+# Codex (OpenAI)
+OpenAI.chatgpt

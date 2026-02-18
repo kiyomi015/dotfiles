@@ -1,0 +1,21 @@
+* {
+  font-family: "FiraCode Nerd Font", sans-serif;
+  font-size: 14px;
+}
+
+window {
+  background-color: rgba(24, 24, 37, 0.95);
+}
+
+button {
+  color: #cdd6f4;
+  background-color: #1e1e2e;
+  border: 2px solid #313244;
+  border-radius: 10px;
+  margin: 6px;
+  padding: 12px;
+}
+
+button:hover {
+  border-color: #89b4fa;
+}

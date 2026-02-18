@@ -1,0 +1,26 @@
+* {
+  font-family: "FiraCode Nerd Font", sans-serif;
+  font-size: 14px;
+}
+
+window {
+  background-color: rgba(24, 24, 37, 0.95);
+  color: #cdd6f4;
+}
+
+#input {
+  margin: 8px;
+  padding: 8px;
+  border: 1px solid #313244;
+  background-color: #1e1e2e;
+  color: #cdd6f4;
+}
+
+#entry {
+  padding: 6px 8px;
+}
+
+#entry:selected {
+  background-color: #89b4fa;
+  color: #11111b;
+}

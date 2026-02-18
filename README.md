@@ -62,6 +62,12 @@ Add extension IDs to:
 
 They will be installed by `bootstrap.sh` when present.
 
+## Starship preset
+
+The `nerd-font-symbols` preset is stored in:
+
+- `~/.config/starship.toml`
+
 ## Common actions
 
 ```bash

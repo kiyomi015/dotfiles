@@ -1,7 +1,7 @@
 # -----------------------------
 # PATH
 # -----------------------------
-export PATH="$HOME/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 
 # -----------------------------
 # Zinit (optional)
@@ -52,7 +52,10 @@ export VISUAL="nvim"
 # -----------------------------
 # Aliases (DevOps/homelab focused)
 # -----------------------------
-if command -v eza >/dev/null 2>&1; then
+if command -v exa >/dev/null 2>&1; then
+  alias ls="exa --icons --group-directories-first"
+  alias ll="exa -lah --icons --group-directories-first"
+elif command -v eza >/dev/null 2>&1; then
   alias ls="eza --icons"
   alias ll="eza -lah --icons"
 fi

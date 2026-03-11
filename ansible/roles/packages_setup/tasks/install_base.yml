@@ -5,10 +5,18 @@
     state: present
   when: packages_setup_flatpak_enable
 
-- name: Add flathub remote
-  ansible.builtin.command: "flatpak remote-add --if-not-exists --system {{ packages_setup_flatpak_remote_name }} {{ packages_setup_flatpak_remote_url }}"
+- name: Check if Flatpak remote exists
+  ansible.builtin.command: "flatpak remote-list --system"
+  register: packages_setup_flatpak_remote_list
   changed_when: false
-  when: packages_setup_flatpak_enable
+
+- name: Add Flatpak remote
+  ansible.builtin.command: >-
+    flatpak remote-add --system
+    {{ packages_setup_flatpak_remote_name }}
+    {{ packages_setup_flatpak_remote_url }}
+  changed_when: true
+  when: packages_setup_flatpak_remote_name not in packages_setup_flatpak_remote_list.stdout
 
 - name: Show resolved package list
   ansible.builtin.debug:

@@ -1,5 +1,5 @@
+---
 repos:
-
   # ─── File hygiene ────────────────────────────────────────────────────────────
   # Basic sanity checks that apply to every file in the repo.
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -43,7 +43,8 @@ repos:
     hooks:
       - id: ansible-lint
         name: Ansible | Linting files and generate sorted report
-        entry: bash -c 'ansible-lint -vv --format=pep8 2>/dev/null | sed "s/\x1b\[[0-9;]*m//g" > .aid/ansible-lint-report.txt; RC=${PIPESTATUS[0]}; python3 .aid/sort_lint_report.py; [ "$RC" -ne 0 ] && exit 1 || exit 0'
+        entry: bash -c 'ansible-lint -vv --fix --format=pep8 2>/dev/null | sed "s/\x1b\[[0-9;]*m//g" > .aid/ansible-lint-report.txt; RC=${PIPESTATUS[0]};
+          python3 .aid/sort_lint_report.py; [ "$RC" -ne 0 ] && exit 1 || exit 0'
         pass_filenames: false
         files: ^ansible/
 
@@ -64,6 +65,6 @@ repos:
       - id: just-fmt
         name: Just | Formatting (just --fmt)
         language: system
-        entry: just --fmt --check --unstable
+        entry: just --fmt --unstable
         files: ^justfile$
         pass_filenames: false

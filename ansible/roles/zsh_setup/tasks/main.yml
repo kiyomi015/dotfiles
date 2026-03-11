@@ -20,7 +20,10 @@
   ansible.builtin.package:
     name: "{{ zsh_setup_zsh_package }}"
     state: present
-  ignore_errors: "{{ zsh_setup_is_immutable }}"
+  register: zsh_setup_zsh_install_result
+  failed_when:
+    - zsh_setup_zsh_install_result is failed
+    - not zsh_setup_is_immutable
 
 - name: Resolve zsh path
   ansible.builtin.command: "command -v zsh"

@@ -32,14 +32,17 @@
   loop: "{{ packages_setup_packages_all }}"
   loop_control:
     label: "{{ item }}"
-  ignore_errors: "{{ packages_setup_bootstrap_is_immutable }}"
+  register: packages_setup_pkg_install_result
+  failed_when:
+    - packages_setup_pkg_install_result is failed
+    - not packages_setup_bootstrap_is_immutable
 
 - name: Warn about package install on immutable OS
   ansible.builtin.debug:
     msg: >-
       Running on an immutable OS. Package installs via the system package manager may be
       incomplete or transient. On OSTree systems (Silverblue, Bazzite), use
-      `rpm-ostree install` and reboot to permanently layer packages. Re-run `just packages`
+      `rpm-ostree install` and reboot to permanently layer packages. Re-run `just bootstrap`
       after rebooting to apply any remaining steps.
   when: packages_setup_bootstrap_is_immutable
 
@@ -50,4 +53,7 @@
   when:
     - packages_setup_vscode_enable
     - ansible_facts.pkg_mgr in ["apt", "dnf", "yum"]
-  ignore_errors: "{{ packages_setup_bootstrap_is_immutable }}"
+  register: packages_setup_vscode_install_result
+  failed_when:
+    - packages_setup_vscode_install_result is failed
+    - not packages_setup_bootstrap_is_immutable

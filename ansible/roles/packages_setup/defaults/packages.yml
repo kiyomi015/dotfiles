@@ -119,7 +119,6 @@ packages_setup_package_name_map:
     wlogout: []
     rofi: []
     ghostty: []
-
 # Optional extras per distro
 packages_setup_packages_extra_by_distro:
   Debian: []

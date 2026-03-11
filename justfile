@@ -2,7 +2,7 @@ set dotenv-load := false
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
 PLAYBOOK := justfile_directory() + "/ansible/playbooks/bootstrap.yml"
-SRC      := justfile_directory()
+SRC := justfile_directory()
 
 [private]
 _run *args:

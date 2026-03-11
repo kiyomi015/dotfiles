@@ -1,0 +1,43 @@
+---
+- name: Detect bootstrap platform
+  ansible.builtin.set_fact:
+    packages_setup_bootstrap_os: "{{ ansible_distribution }}"
+    packages_setup_bootstrap_pkg_mgr: "{{ ansible_facts.pkg_mgr }}"
+
+- name: Set Ghostty package check command
+  ansible.builtin.set_fact:
+    packages_setup_ghostty_pkg_check_cmd: >-
+      {{ packages_setup_ghostty_pkg_check_cmd_map.get(packages_setup_bootstrap_pkg_mgr, '') }}
+  vars:
+    packages_setup_ghostty_pkg_check_cmd_map:
+      apt: "apt-cache show {{ packages_setup_ghostty_package_name }}"
+      dnf: "dnf list {{ packages_setup_ghostty_package_name }}"
+      yum: "yum list {{ packages_setup_ghostty_package_name }}"
+      pacman: "pacman -Si {{ packages_setup_ghostty_package_name }}"
+
+- name: Check AUR helper candidates (Arch)
+  ansible.builtin.command: "which {{ item }}"
+  register: packages_setup_aur_helper_search
+  changed_when: false
+  failed_when: false
+  loop: "{{ packages_setup_aur_helper_candidates }}"
+  when:
+    - packages_setup_aur_enable
+    - ansible_distribution == "Archlinux"
+
+- name: Set active AUR helper (Arch)
+  ansible.builtin.set_fact:
+    packages_setup_aur_helper: >-
+      {{ packages_setup_aur_helper_search.results
+         | selectattr('rc', 'equalto', 0)
+         | map(attribute='item')
+         | first
+         | default('') }}
+  when:
+    - packages_setup_aur_enable
+    - ansible_distribution == "Archlinux"
+
+- name: Set AUR helper to empty (non-Arch)
+  ansible.builtin.set_fact:
+    packages_setup_aur_helper: ""
+  when: ansible_distribution != "Archlinux"

@@ -1,0 +1,23 @@
+---
+packages_setup_ghostty_enable: true
+packages_setup_ghostty_install_method: auto
+
+packages_setup_ghostty_package_name: ghostty
+
+# Fedora-specific sources: copr or terra
+packages_setup_ghostty_fedora_source: copr
+packages_setup_ghostty_fedora_copr: scottames/ghostty
+packages_setup_ghostty_fedora_copr_repo_url: >-
+  {{ 'https://copr.fedorainfracloud.org/coprs/' ~ packages_setup_ghostty_fedora_copr
+  ~ '/repo/fedora-' ~ ansible_distribution_major_version
+  ~ '/' ~ (packages_setup_ghostty_fedora_copr | replace('/', '-'))
+  ~ '-fedora-' ~ ansible_distribution_major_version ~ '.repo' }}
+packages_setup_ghostty_fedora_copr_repo_path: /etc/yum.repos.d/_copr:copr.fedorainfracloud.org:scottames:ghostty.repo
+packages_setup_ghostty_fedora_terra_repo_url: https://repos.fyralabs.com/terra$releasever
+packages_setup_ghostty_fedora_terra_repo_path: /etc/yum.repos.d/terra.repo
+packages_setup_ghostty_fedora_terra_release: terra-release
+
+# Snap fallback (non-Fedora, non-Arch)
+packages_setup_ghostty_snap_enable: true
+packages_setup_ghostty_snap_name: ghostty
+packages_setup_ghostty_snap_classic: true

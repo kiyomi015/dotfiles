@@ -1,0 +1,24 @@
+---
+- name: Check uv before install
+  ansible.builtin.command: "{{ packages_setup_uv_install_path }} --version"
+  register: packages_setup_uv_precheck
+  changed_when: false
+  failed_when: false
+  become: true
+  become_user: "{{ packages_setup_bootstrap_user }}"
+  environment:
+    HOME: "{{ packages_setup_bootstrap_home }}"
+  when: packages_setup_uv_install
+
+- name: Install uv
+  ansible.builtin.shell: "set -o pipefail && curl -LsSf https://astral.sh/uv/install.sh | sh"
+  args:
+    executable: /bin/bash
+  changed_when: true
+  become: true
+  become_user: "{{ packages_setup_bootstrap_user }}"
+  environment:
+    HOME: "{{ packages_setup_bootstrap_home }}"
+  when:
+    - packages_setup_uv_install
+    - packages_setup_uv_precheck.rc != 0

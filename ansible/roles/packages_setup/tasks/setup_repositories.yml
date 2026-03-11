@@ -1,0 +1,152 @@
+---
+- name: Ensure Copr tooling is installed (Fedora dnf/yum)
+  ansible.builtin.package:
+    name: dnf-plugins-core
+    state: present
+  when:
+    - packages_setup_copr_enable
+    - ansible_facts.pkg_mgr in ["dnf", "yum"]
+    - packages_setup_copr_repos | selectattr('enable', 'equalto', true) | list | length > 0
+
+- name: Enable Copr repos (Fedora dnf/yum)
+  ansible.builtin.command: "dnf -y copr enable {{ item.copr }}"
+  args:
+    creates: "{{ item.repo_path }}"
+  loop: "{{ packages_setup_copr_repos | selectattr('enable', 'equalto', true) | list }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when:
+    - packages_setup_copr_enable
+    - ansible_facts.pkg_mgr in ["dnf", "yum"]
+
+- name: Add Copr repos (Fedora rpm-ostree)
+  ansible.builtin.get_url:
+    url: >-
+      {{ 'https://copr.fedorainfracloud.org/coprs/' ~ item.copr
+      ~ '/repo/fedora-' ~ ansible_distribution_major_version
+      ~ '/' ~ (item.copr | replace('/', '-'))
+      ~ '-fedora-' ~ ansible_distribution_major_version ~ '.repo' }}
+    dest: "{{ item.repo_path }}"
+    mode: "0644"
+  loop: "{{ packages_setup_copr_repos | selectattr('enable', 'equalto', true) | list }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when:
+    - packages_setup_copr_enable
+    - ansible_facts.pkg_mgr == "rpm-ostree"
+
+- name: Ensure extra repositories are enabled (Debian backports)
+  ansible.builtin.apt_repository:
+    repo: "deb http://deb.debian.org/debian {{ ansible_distribution_release }}-backports {{ packages_setup_debian_backports_components | join(' ') }}"
+    filename: debian-backports
+    state: present
+  when:
+    - packages_setup_extra_repos_enable
+    - packages_setup_debian_backports_enable
+    - ansible_distribution == "Debian"
+
+- name: Ensure extra repositories are enabled (Ubuntu universe)
+  ansible.builtin.apt_repository:
+    repo: "deb http://archive.ubuntu.com/ubuntu {{ ansible_distribution_release }} universe"
+    filename: ubuntu-universe
+    state: present
+  when:
+    - packages_setup_extra_repos_enable
+    - packages_setup_ubuntu_universe_enable
+    - ansible_distribution == "Ubuntu"
+
+- name: Ensure extra repositories are enabled (Ubuntu multiverse)
+  ansible.builtin.apt_repository:
+    repo: "deb http://archive.ubuntu.com/ubuntu {{ ansible_distribution_release }} multiverse"
+    filename: ubuntu-multiverse
+    state: present
+  when:
+    - packages_setup_extra_repos_enable
+    - packages_setup_ubuntu_multiverse_enable
+    - ansible_distribution == "Ubuntu"
+
+- name: Ensure VS Code repo dependencies (apt)
+  ansible.builtin.package:
+    name: "{{ packages_setup_vscode_repo_deps_apt }}"
+    state: present
+  when:
+    - packages_setup_vscode_enable
+    - packages_setup_vscode_repo_enable
+    - ansible_facts.pkg_mgr == "apt"
+
+- name: Check VS Code keyring (apt)
+  ansible.builtin.stat:
+    path: "{{ packages_setup_vscode_repo_keyring_path }}"
+  register: packages_setup_vscode_keyring_stat
+  when:
+    - packages_setup_vscode_enable
+    - packages_setup_vscode_repo_enable
+    - ansible_facts.pkg_mgr == "apt"
+
+- name: Download VS Code signing key (apt)
+  ansible.builtin.get_url:
+    url: "{{ packages_setup_vscode_repo_key_url }}"
+    dest: /tmp/microsoft.asc
+    mode: "0644"
+  when:
+    - packages_setup_vscode_enable
+    - packages_setup_vscode_repo_enable
+    - ansible_facts.pkg_mgr == "apt"
+    - not packages_setup_vscode_keyring_stat.stat.exists
+
+- name: Install VS Code keyring (apt)
+  ansible.builtin.command: "gpg --dearmor -o {{ packages_setup_vscode_repo_keyring_path }} /tmp/microsoft.asc"
+  changed_when: true
+  when:
+    - packages_setup_vscode_enable
+    - packages_setup_vscode_repo_enable
+    - ansible_facts.pkg_mgr == "apt"
+    - not packages_setup_vscode_keyring_stat.stat.exists
+
+- name: Remove VS Code signing key temp file (apt)
+  ansible.builtin.file:
+    path: /tmp/microsoft.asc
+    state: absent
+  when:
+    - packages_setup_vscode_enable
+    - packages_setup_vscode_repo_enable
+    - ansible_facts.pkg_mgr == "apt"
+    - not packages_setup_vscode_keyring_stat.stat.exists
+
+- name: Ensure VS Code keyring permissions (apt)
+  ansible.builtin.file:
+    path: "{{ packages_setup_vscode_repo_keyring_path }}"
+    mode: "0644"
+  when:
+    - packages_setup_vscode_enable
+    - packages_setup_vscode_repo_enable
+    - ansible_facts.pkg_mgr == "apt"
+
+- name: Configure VS Code apt repository
+  ansible.builtin.copy:
+    dest: "{{ packages_setup_vscode_repo_sources_path }}"
+    content: "{{ packages_setup_vscode_repo_sources_content }}"
+    mode: "0644"
+  when:
+    - packages_setup_vscode_enable
+    - packages_setup_vscode_repo_enable
+    - ansible_facts.pkg_mgr == "apt"
+
+- name: Configure VS Code yum/dnf repository
+  ansible.builtin.yum_repository:
+    name: code
+    description: Visual Studio Code
+    baseurl: "{{ packages_setup_vscode_yumrepo_baseurl }}"
+    enabled: true
+    gpgcheck: true
+    gpgkey: "{{ packages_setup_vscode_repo_key_url }}"
+  when:
+    - packages_setup_vscode_enable
+    - packages_setup_vscode_repo_enable
+    - ansible_facts.pkg_mgr in ["dnf", "yum"]
+
+- name: Update apt cache when using apt
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+  when: ansible_facts.pkg_mgr == "apt"

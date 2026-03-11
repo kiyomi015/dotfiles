@@ -1,0 +1,70 @@
+---
+- name: AUR packages (Arch Linux)
+  when:
+    - packages_setup_aur_enable
+    - ansible_distribution == "Archlinux"
+  block:
+    - name: Bootstrap paru from AUR source
+      when:
+        - packages_setup_aur_helper_install
+        - packages_setup_aur_helper == ""
+      block:
+        - name: Create paru build directory
+          ansible.builtin.tempfile:
+            state: directory
+            suffix: -paru-build
+          register: packages_setup_paru_build_dir
+
+        - name: Clone paru from AUR
+          ansible.builtin.git: # noqa: latest[git]
+            repo: https://aur.archlinux.org/paru.git
+            dest: "{{ packages_setup_paru_build_dir.path }}"
+            version: HEAD
+          become: true
+          become_user: "{{ packages_setup_bootstrap_user }}"
+
+        - name: Build and install paru
+          ansible.builtin.command: makepkg -si --noconfirm
+          args:
+            chdir: "{{ packages_setup_paru_build_dir.path }}"
+          changed_when: true
+          become: true
+          become_user: "{{ packages_setup_bootstrap_user }}"
+          environment:
+            HOME: "{{ packages_setup_bootstrap_home }}"
+
+        - name: Set AUR helper after paru install
+          ansible.builtin.set_fact:
+            packages_setup_aur_helper: paru
+
+    - name: Fail if no AUR helper and install disabled
+      ansible.builtin.fail:
+        msg: >-
+          No AUR helper found and packages_setup_aur_helper_install is false.
+          Install paru or yay manually, or set packages_setup_aur_enable=false.
+      when:
+        - not packages_setup_aur_helper_install
+        - packages_setup_aur_helper == ""
+        - packages_setup_aur_packages | length > 0
+
+    - name: Check which AUR packages are already installed
+      ansible.builtin.command: "pacman -Qi {{ item }}"
+      register: packages_setup_aur_pkg_check
+      changed_when: false
+      failed_when: false
+      loop: "{{ packages_setup_aur_packages }}"
+      loop_control:
+        label: "{{ item }}"
+
+    - name: Install missing AUR packages
+      ansible.builtin.command: >-
+        {{ packages_setup_aur_helper }} -S --noconfirm {{ item.item }}
+      changed_when: true
+      loop: "{{ packages_setup_aur_pkg_check.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+      become: true
+      become_user: "{{ packages_setup_bootstrap_user }}"
+      environment:
+        HOME: "{{ packages_setup_bootstrap_home }}"
+      when: item.rc != 0

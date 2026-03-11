@@ -1,0 +1,128 @@
+---
+packages_setup_hyprland_stack_enable: true
+
+packages_setup_packages_common:
+  core:
+    - git
+    - curl
+    - wget
+    - ripgrep
+    - fd
+    - fzf
+    - bat
+    - eza
+    - jq
+    - yq
+    - tree
+    - unzip
+    - zip
+    - tar
+  debug:
+    - btop
+    - lsof
+    - strace
+    - tcpdump
+    - mtr
+    - dnsutils
+    - netcat
+  filesystem:
+    - rsync
+    - rclone
+    - btrfs-progs
+    - parted
+    - ntfs-3g
+    - exfatprogs
+  build:
+    - build-essential
+    - python3
+    - python3-pip
+    - cargo
+    - golang
+  editors:
+    - neovim
+  shell:
+    - zsh
+    - tmux
+    - direnv
+    - starship
+    - chezmoi
+  desktop_wayland:
+    - hyprland
+    - xdg-desktop-portal-hyprland
+    - xdg-desktop-portal-gtk
+    - hypridle
+    - hyprlock
+    - hyprpicker
+    - waybar
+    - wofi
+    - rofi
+    - swaync
+    - wlogout
+    - hyprpaper
+    - grim
+    - slurp
+    - swappy
+    - wl-clipboard
+    - mako
+    - cava
+    - fastfetch
+    - kvantum
+    - qt5ct
+    - qt6ct
+    - quickshell
+    - wallust
+
+packages_setup_packages_common_all: >-
+  {{
+    packages_setup_packages_common.core
+    + packages_setup_packages_common.debug
+    + packages_setup_packages_common.filesystem
+    + packages_setup_packages_common.build
+    + packages_setup_packages_common.editors
+    + packages_setup_packages_common.shell
+    + (packages_setup_packages_common.desktop_wayland if packages_setup_hyprland_stack_enable else [])
+  }}
+
+# Map generic package names to distro-specific names
+packages_setup_package_name_map:
+  Debian:
+    fd: fd-find
+    netcat: netcat-openbsd
+  Ubuntu:
+    fd: fd-find
+    netcat: netcat-openbsd
+  Fedora:
+    fd: fd-find
+    dnsutils: bind-utils
+    netcat: nmap-ncat
+    build-essential:
+      - gcc
+      - gcc-c++
+      - make
+    rofi: rofi-wayland
+    swaync: SwayNotificationCenter
+    kvantum:
+      - kvantum
+      - kvantum-qt5
+  Archlinux:
+    dnsutils: bind
+    netcat: openbsd-netcat
+    python3: python
+    python3-pip: python-pip
+    golang: go
+    build-essential:
+      - base-devel
+    # AUR-only — excluded from pacman, installed via aur_packages.yml
+    swaync: []
+    wallust: []
+    quickshell: []
+    wlogout: []
+    rofi: []
+    ghostty: []
+
+# Optional extras per distro
+packages_setup_packages_extra_by_distro:
+  Debian: []
+  Ubuntu: []
+  Fedora: []
+  Archlinux: []

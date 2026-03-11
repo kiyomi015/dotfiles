@@ -1,0 +1,3 @@
+---
+packages_setup_system_upgrade: true
+packages_setup_apt_upgrade_mode: "safe"

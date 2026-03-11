@@ -1,0 +1,16 @@
+---
+dotfiles_setup_bootstrap_user: "{{ ansible_user_id }}"
+dotfiles_setup_bootstrap_home: "{{ ansible_env.HOME | default('/home/' + dotfiles_setup_bootstrap_user) }}"
+
+# Passed from justfile via -e; empty string = fail fast with a clear message
+dotfiles_setup_dotfiles_repo: ""
+dotfiles_setup_dotfiles_source: ""
+
+dotfiles_setup_chezmoi_source_dir: "{{ dotfiles_setup_bootstrap_home }}/.local/share/chezmoi"
+dotfiles_setup_chezmoi_config_dir: "{{ dotfiles_setup_bootstrap_home }}/.config/chezmoi"
+dotfiles_setup_chezmoi_config_file: "{{ dotfiles_setup_chezmoi_config_dir }}/chezmoi.toml"
+dotfiles_setup_chezmoi_seed_config_from_source: true
+dotfiles_setup_dotfiles_apply: true
+
+dotfiles_setup_dotfiles_bootstrap_enable: true
+dotfiles_setup_dotfiles_bootstrap_name: bootstrap.sh

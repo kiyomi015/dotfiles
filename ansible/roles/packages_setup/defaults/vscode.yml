@@ -1,0 +1,20 @@
+---
+packages_setup_vscode_enable: true
+packages_setup_vscode_repo_enable: true
+
+packages_setup_vscode_package: code
+packages_setup_vscode_repo_key_url: https://packages.microsoft.com/keys/microsoft.asc
+packages_setup_vscode_repo_keyring_path: /usr/share/keyrings/microsoft.gpg
+packages_setup_vscode_repo_sources_path: /etc/apt/sources.list.d/vscode.sources
+packages_setup_vscode_repo_sources_content: |
+  Types: deb
+  URIs: https://packages.microsoft.com/repos/code
+  Suites: stable
+  Components: main
+  Architectures: amd64,arm64,armhf
+  Signed-By: /usr/share/keyrings/microsoft.gpg
+packages_setup_vscode_repo_deps_apt:
+  - wget
+  - gpg
+  - apt-transport-https
+packages_setup_vscode_yumrepo_baseurl: https://packages.microsoft.com/yumrepos/vscode

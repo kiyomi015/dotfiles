@@ -1,0 +1,12 @@
+---
+- name: Discover dotfiles source
+  ansible.builtin.include_tasks: discovery.yml
+
+- name: Initialize/apply chezmoi
+  ansible.builtin.include_tasks: init_apply.yml
+
+- name: Run dotfiles bootstrap hook
+  ansible.builtin.include_tasks: bootstrap_hook.yml
+  when:
+    - dotfiles_setup_dotfiles_bootstrap_enable
+    - dotfiles_setup_dotfiles_apply

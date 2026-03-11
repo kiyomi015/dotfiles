@@ -1,0 +1,11 @@
+---
+- name: Bootstrap
+  hosts: all
+  gather_facts: true
+  roles:
+    - role: packages_setup
+      tags: ["packages"]
+    - role: zsh_setup
+      tags: ["zsh"]
+    - role: dotfiles_setup
+      tags: ["dotfiles"]

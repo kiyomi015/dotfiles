@@ -1,0 +1,6 @@
+---
+zsh_setup_bootstrap_user: "{{ ansible_user_id }}"
+zsh_setup_bootstrap_home: "{{ ansible_env.HOME | default('/home/' + zsh_setup_bootstrap_user) }}"
+
+zsh_setup_zsh_package: zsh
+zsh_setup_zsh_set_default_shell: true

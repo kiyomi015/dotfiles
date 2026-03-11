@@ -1,0 +1,33 @@
+---
+# -----------------------------
+# Fedora COPR repos
+# -----------------------------
+packages_setup_copr_enable: true
+
+packages_setup_copr_repos:
+  - name: swaync
+    enable: true
+    copr: erikreider/SwayNotificationCenter
+    repo_path: /etc/yum.repos.d/_copr:copr.fedorainfracloud.org:erikreider:SwayNotificationCenter.repo
+
+  - name: wallust
+    enable: true
+    copr: materka/wallust
+    repo_path: /etc/yum.repos.d/_copr:copr.fedorainfracloud.org:materka:wallust.repo
+
+  - name: quickshell
+    enable: true
+    copr: errornointernet/quickshell
+    repo_path: /etc/yum.repos.d/_copr:copr.fedorainfracloud.org:errornointernet:quickshell.repo
+
+# -----------------------------
+# apt-based extra repos
+# -----------------------------
+packages_setup_extra_repos_enable: true
+
+packages_setup_debian_backports_enable: true
+packages_setup_debian_backports_components:
+  - main
+
+packages_setup_ubuntu_universe_enable: true
+packages_setup_ubuntu_multiverse_enable: true

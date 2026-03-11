@@ -1,0 +1,37 @@
+---
+- name: Resolve chezmoi source path
+  ansible.builtin.command: "chezmoi source-path"
+  register: dotfiles_setup_source_path
+  changed_when: false
+  become: true
+  become_user: "{{ dotfiles_setup_bootstrap_user }}"
+  environment:
+    HOME: "{{ dotfiles_setup_bootstrap_home }}"
+
+- name: Check dotfiles bootstrap script
+  ansible.builtin.stat:
+    path: "{{ dotfiles_setup_source_path.stdout }}/{{ dotfiles_setup_dotfiles_bootstrap_name }}"
+  register: dotfiles_setup_bootstrap_stat
+  when: dotfiles_setup_source_path.stdout | length > 0
+
+- name: Ensure dotfiles bootstrap script is executable
+  ansible.builtin.file:
+    path: "{{ dotfiles_setup_bootstrap_stat.stat.path }}"
+    mode: "0755"
+  when:
+    - dotfiles_setup_bootstrap_stat is defined
+    - dotfiles_setup_bootstrap_stat.stat.exists
+    - not dotfiles_setup_bootstrap_stat.stat.executable
+
+- name: Run dotfiles bootstrap script
+  ansible.builtin.command: "{{ dotfiles_setup_bootstrap_stat.stat.path }}"
+  args:
+    chdir: "{{ dotfiles_setup_source_path.stdout }}"
+  changed_when: true
+  become: true
+  become_user: "{{ dotfiles_setup_bootstrap_user }}"
+  environment:
+    HOME: "{{ dotfiles_setup_bootstrap_home }}"
+  when:
+    - dotfiles_setup_bootstrap_stat is defined
+    - dotfiles_setup_bootstrap_stat.stat.exists

@@ -1,0 +1,18 @@
+---
+- name: Install flatpak apps
+  ansible.builtin.shell: |
+    if flatpak info --system "{{ item }}" >/dev/null 2>&1; then
+      echo "already-installed"
+    else
+      flatpak install --system -y "{{ packages_setup_flatpak_remote_name }}" "{{ item }}"
+      echo "installed"
+    fi
+  register: packages_setup_flatpak_app_result
+  changed_when: "packages_setup_flatpak_app_result.stdout | trim == 'installed'"
+  loop: "{{ packages_setup_flatpak_apps }}"
+  loop_control:
+    label: "{{ item }}"
+  when:
+    - packages_setup_flatpak_enable
+    - packages_setup_flatpak_apps_enable
+    - packages_setup_flatpak_apps | length > 0

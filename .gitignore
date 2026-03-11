@@ -12,3 +12,15 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Ansible
+*.retry
+.ansible/
+
+# Aid tooling — keep the script, ignore generated reports
+.aid/*
+!.aid/sort_lint_report.py
+
+# Markdown
+*.md
+!README.md

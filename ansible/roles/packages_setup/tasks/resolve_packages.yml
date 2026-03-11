@@ -1,0 +1,15 @@
+---
+- name: Reset package list
+  ansible.builtin.set_fact:
+    packages_setup_packages_all: []
+
+- name: Build package list from generic groups
+  ansible.builtin.set_fact:
+    packages_setup_packages_all: "{{ packages_setup_packages_all + (mapped if (mapped is sequence and (mapped is not string)) else [mapped]) }}"
+  vars:
+    mapped: "{{ packages_setup_package_name_map.get(ansible_distribution, {}).get(item, item) }}"
+  loop: "{{ packages_setup_packages_common_all + packages_setup_packages_extra_by_distro.get(ansible_distribution, []) }}"
+
+- name: Normalize package list
+  ansible.builtin.set_fact:
+    packages_setup_packages_all: "{{ packages_setup_packages_all | unique }}"

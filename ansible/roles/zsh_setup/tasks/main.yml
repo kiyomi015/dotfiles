@@ -1,0 +1,18 @@
+---
+- name: Ensure zsh is installed
+  ansible.builtin.package:
+    name: "{{ zsh_setup_zsh_package }}"
+    state: present
+
+- name: Resolve zsh path
+  ansible.builtin.command: "command -v zsh"
+  register: zsh_setup_zsh_path
+  changed_when: false
+
+- name: Set default shell for bootstrap user
+  ansible.builtin.user:
+    name: "{{ zsh_setup_bootstrap_user }}"
+    shell: "{{ zsh_setup_zsh_path.stdout }}"
+  when:
+    - zsh_setup_zsh_set_default_shell
+    - zsh_setup_zsh_path.stdout | length > 0

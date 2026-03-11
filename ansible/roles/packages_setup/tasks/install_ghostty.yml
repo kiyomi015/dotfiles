@@ -1,0 +1,184 @@
+---
+- name: Resolve Ghostty strategy
+  ansible.builtin.set_fact:
+    packages_setup_ghostty_use_copr: >-
+      {{ ansible_distribution == 'Fedora'
+      and (packages_setup_ghostty_install_method == 'copr'
+      or (packages_setup_ghostty_install_method == 'auto' and packages_setup_ghostty_fedora_source == 'copr')) }}
+    packages_setup_ghostty_use_terra: >-
+      {{ ansible_distribution == 'Fedora'
+      and (packages_setup_ghostty_install_method == 'terra'
+      or (packages_setup_ghostty_install_method == 'auto' and packages_setup_ghostty_fedora_source == 'terra')) }}
+    packages_setup_ghostty_use_snap: "{{ packages_setup_ghostty_install_method == 'snap' }}"
+    packages_setup_ghostty_pkg_available: false
+  when: packages_setup_ghostty_enable
+
+- name: Ghostty repositories (Fedora)
+  when:
+    - packages_setup_ghostty_enable
+    - ansible_distribution == "Fedora"
+  block:
+    - name: Install Copr tooling
+      ansible.builtin.package:
+        name: dnf-plugins-core
+        state: present
+      when:
+        - packages_setup_ghostty_use_copr
+        - ansible_facts.pkg_mgr in ["dnf", "yum"]
+
+    - name: Enable Ghostty Copr repo (dnf/yum)
+      ansible.builtin.command: "dnf -y copr enable {{ packages_setup_ghostty_fedora_copr }}"
+      args:
+        creates: "{{ packages_setup_ghostty_fedora_copr_repo_path }}"
+      when:
+        - packages_setup_ghostty_use_copr
+        - ansible_facts.pkg_mgr in ["dnf", "yum"]
+
+    - name: Add Ghostty Copr repo (rpm-ostree)
+      ansible.builtin.get_url:
+        url: "{{ packages_setup_ghostty_fedora_copr_repo_url }}"
+        dest: "{{ packages_setup_ghostty_fedora_copr_repo_path }}"
+        mode: "0644"
+      when:
+        - packages_setup_ghostty_use_copr
+        - ansible_facts.pkg_mgr == "rpm-ostree"
+
+    - name: Enable Terra repo (dnf/yum)
+      ansible.builtin.command: >-
+        dnf -y install --nogpgcheck
+        --repofrompath 'terra,{{ packages_setup_ghostty_fedora_terra_repo_url }}'
+        {{ packages_setup_ghostty_fedora_terra_release }}
+      args:
+        creates: "{{ packages_setup_ghostty_fedora_terra_repo_path }}"
+      when:
+        - packages_setup_ghostty_use_terra
+        - ansible_facts.pkg_mgr in ["dnf", "yum"]
+
+    - name: Add Terra repo (rpm-ostree)
+      ansible.builtin.get_url:
+        url: https://github.com/terrapkg/subatomic-repos/raw/main/terra.repo
+        dest: "{{ packages_setup_ghostty_fedora_terra_repo_path }}"
+        mode: "0644"
+      when:
+        - packages_setup_ghostty_use_terra
+        - ansible_facts.pkg_mgr == "rpm-ostree"
+
+- name: Ghostty package availability (non-Fedora)
+  when:
+    - packages_setup_ghostty_enable
+    - ansible_distribution != "Fedora"
+    - packages_setup_ghostty_install_method in ["auto", "package"]
+  block:
+    - name: Check Ghostty package availability
+      ansible.builtin.command: "{{ packages_setup_ghostty_pkg_check_cmd }}"
+      register: packages_setup_ghostty_pkg_check
+      changed_when: false
+      failed_when: false
+      when: packages_setup_ghostty_pkg_check_cmd | length > 0
+
+    - name: Set Ghostty package availability
+      ansible.builtin.set_fact:
+        packages_setup_ghostty_pkg_available: >-
+          {{ packages_setup_ghostty_pkg_check is defined
+          and packages_setup_ghostty_pkg_check.rc == 0 }}
+
+- name: Install Ghostty via package manager
+  when: packages_setup_ghostty_enable
+  block:
+    - name: Install Ghostty package (Fedora dnf/yum)
+      ansible.builtin.package:
+        name: "{{ packages_setup_ghostty_package_name }}"
+        state: present
+      when:
+        - ansible_distribution == "Fedora"
+        - ansible_facts.pkg_mgr in ["dnf", "yum"]
+        - packages_setup_ghostty_use_copr or packages_setup_ghostty_use_terra
+
+    - name: Install Ghostty package (non-Fedora)
+      ansible.builtin.package:
+        name: "{{ packages_setup_ghostty_package_name }}"
+        state: present
+      when:
+        - ansible_distribution != "Fedora"
+        - >-
+          packages_setup_ghostty_install_method == "package"
+          or (packages_setup_ghostty_install_method == "auto" and packages_setup_ghostty_pkg_available)
+
+- name: Install Ghostty via rpm-ostree (Fedora)
+  when:
+    - packages_setup_ghostty_enable
+    - ansible_distribution == "Fedora"
+    - ansible_facts.pkg_mgr == "rpm-ostree"
+    - packages_setup_ghostty_use_copr or packages_setup_ghostty_use_terra
+  block:
+    - name: Check rpm-ostree state
+      ansible.builtin.command: "rpm-ostree status --json"
+      register: packages_setup_ghostty_ostree_status
+      changed_when: false
+
+    - name: Parse rpm-ostree booted deployment
+      ansible.builtin.set_fact:
+        packages_setup_ghostty_ostree_booted: >-
+          {{ (packages_setup_ghostty_ostree_status.stdout | from_json).deployments
+          | selectattr('booted', 'equalto', true)
+          | first
+          | default({}) }}
+
+    - name: Build rpm-ostree install list
+      ansible.builtin.set_fact:
+        packages_setup_ghostty_ostree_install_pkgs: >-
+          {{ ['ghostty'] if 'ghostty' not in
+          (packages_setup_ghostty_ostree_booted.get('requested-packages', []))
+          else [] }}
+
+    - name: Refresh rpm-ostree metadata
+      ansible.builtin.command: "rpm-ostree refresh-md"
+      changed_when: false
+      when: packages_setup_ghostty_ostree_install_pkgs | length > 0
+
+    - name: Install Ghostty via rpm-ostree
+      ansible.builtin.command: "rpm-ostree install {{ packages_setup_ghostty_ostree_install_pkgs | join(' ') }}"
+      changed_when: true
+      when: packages_setup_ghostty_ostree_install_pkgs | length > 0
+
+- name: Install Ghostty via snap fallback
+  when:
+    - packages_setup_ghostty_enable
+    - packages_setup_ghostty_snap_enable
+    - not (packages_setup_aur_enable and ansible_distribution == "Archlinux")
+    - >-
+      packages_setup_ghostty_use_snap
+      or (packages_setup_ghostty_install_method == "auto"
+      and ansible_distribution != "Fedora"
+      and not packages_setup_ghostty_pkg_available)
+  block:
+    - name: Install snapd
+      ansible.builtin.package:
+        name: snapd
+        state: present
+
+    - name: Ensure snapd socket is enabled
+      ansible.builtin.systemd:
+        name: snapd.socket
+        state: started
+        enabled: true
+      failed_when: false
+
+    - name: Ensure /snap symlink for Fedora
+      ansible.builtin.file:
+        src: /var/lib/snapd/snap
+        dest: /snap
+        state: link
+      when: ansible_distribution == "Fedora"
+
+    - name: Check Ghostty snap installed
+      ansible.builtin.command: "snap list {{ packages_setup_ghostty_snap_name }}"
+      register: packages_setup_ghostty_snap_check
+      changed_when: false
+      failed_when: false
+
+    - name: Install Ghostty snap
+      ansible.builtin.command: >-
+        snap install {{ packages_setup_ghostty_snap_name }}{{ ' --classic' if packages_setup_ghostty_snap_classic else '' }}
+      changed_when: true
+      when: packages_setup_ghostty_snap_check.rc != 0

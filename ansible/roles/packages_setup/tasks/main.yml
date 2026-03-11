@@ -1,0 +1,27 @@
+---
+- name: Detect platform
+  ansible.builtin.include_tasks: detect_platform.yml
+
+- name: Resolve packages
+  ansible.builtin.include_tasks: resolve_packages.yml
+
+- name: Setup repositories
+  ansible.builtin.include_tasks: setup_repositories.yml
+
+- name: Install base packages
+  ansible.builtin.include_tasks: install_base.yml
+
+- name: Install AUR packages
+  ansible.builtin.include_tasks: aur_packages.yml
+
+- name: Install Ghostty
+  ansible.builtin.include_tasks: install_ghostty.yml
+
+- name: Install user tooling
+  ansible.builtin.include_tasks: user_tooling.yml
+
+- name: Install flatpak apps
+  ansible.builtin.include_tasks: flatpak_apps.yml
+
+- name: Run upgrades
+  ansible.builtin.include_tasks: upgrades.yml

@@ -1,0 +1,67 @@
+---
+- name: Ensure chezmoi config directory
+  ansible.builtin.file:
+    path: "{{ dotfiles_setup_chezmoi_config_dir }}"
+    state: directory
+    owner: "{{ dotfiles_setup_bootstrap_user }}"
+    group: "{{ dotfiles_setup_bootstrap_user }}"
+    mode: "0700"
+  when:
+    - dotfiles_setup_dotfiles_apply
+    - dotfiles_setup_use_source
+    - dotfiles_setup_chezmoi_seed_config_from_source
+    - not dotfiles_setup_chezmoi_config_stat.stat.exists
+    - dotfiles_setup_source_config_stat is defined
+    - dotfiles_setup_source_config_stat.stat.exists
+
+- name: Seed chezmoi config from source defaults
+  ansible.builtin.copy:
+    src: "{{ dotfiles_setup_dotfiles_source }}/.chezmoi.toml"
+    dest: "{{ dotfiles_setup_chezmoi_config_file }}"
+    remote_src: true
+    owner: "{{ dotfiles_setup_bootstrap_user }}"
+    group: "{{ dotfiles_setup_bootstrap_user }}"
+    mode: "0600"
+    force: false
+  when:
+    - dotfiles_setup_dotfiles_apply
+    - dotfiles_setup_use_source
+    - dotfiles_setup_chezmoi_seed_config_from_source
+    - not dotfiles_setup_chezmoi_config_stat.stat.exists
+    - dotfiles_setup_source_config_stat is defined
+    - dotfiles_setup_source_config_stat.stat.exists
+
+- name: Initialize chezmoi from repo
+  ansible.builtin.command: "chezmoi init --apply {{ dotfiles_setup_dotfiles_repo }}"
+  changed_when: true
+  become: true
+  become_user: "{{ dotfiles_setup_bootstrap_user }}"
+  environment:
+    HOME: "{{ dotfiles_setup_bootstrap_home }}"
+  when:
+    - dotfiles_setup_dotfiles_apply
+    - dotfiles_setup_use_repo
+    - not dotfiles_setup_chezmoi_source_stat.stat.exists
+
+- name: Initialize chezmoi from local source
+  ansible.builtin.command: "chezmoi init --apply --source {{ dotfiles_setup_dotfiles_source }}"
+  changed_when: true
+  become: true
+  become_user: "{{ dotfiles_setup_bootstrap_user }}"
+  environment:
+    HOME: "{{ dotfiles_setup_bootstrap_home }}"
+  when:
+    - dotfiles_setup_dotfiles_apply
+    - dotfiles_setup_use_source
+    - not dotfiles_setup_chezmoi_source_stat.stat.exists
+
+- name: Apply chezmoi
+  ansible.builtin.command: "chezmoi apply"
+  changed_when: true
+  become: true
+  become_user: "{{ dotfiles_setup_bootstrap_user }}"
+  environment:
+    HOME: "{{ dotfiles_setup_bootstrap_home }}"
+  when:
+    - dotfiles_setup_dotfiles_apply
+    - dotfiles_setup_chezmoi_source_stat.stat.exists

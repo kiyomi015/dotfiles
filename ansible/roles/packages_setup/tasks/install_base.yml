@@ -1,0 +1,34 @@
+---
+- name: Install flatpak
+  ansible.builtin.package:
+    name: "{{ packages_setup_flatpak_package }}"
+    state: present
+  when: packages_setup_flatpak_enable
+
+- name: Add flathub remote
+  ansible.builtin.command: "flatpak remote-add --if-not-exists --system {{ packages_setup_flatpak_remote_name }} {{ packages_setup_flatpak_remote_url }}"
+  changed_when: false
+  when: packages_setup_flatpak_enable
+
+- name: Show resolved package list
+  ansible.builtin.debug:
+    msg: "{{ item }}"
+  loop: "{{ packages_setup_packages_all }}"
+  loop_control:
+    label: "{{ item }}"
+
+- name: Install core packages
+  ansible.builtin.package:
+    name: "{{ item }}"
+    state: present
+  loop: "{{ packages_setup_packages_all }}"
+  loop_control:
+    label: "{{ item }}"
+
+- name: Install VS Code
+  ansible.builtin.package:
+    name: "{{ packages_setup_vscode_package }}"
+    state: present
+  when:
+    - packages_setup_vscode_enable
+    - ansible_facts.pkg_mgr in ["apt", "dnf", "yum"]

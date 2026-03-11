@@ -1,0 +1,69 @@
+repos:
+
+  # ─── File hygiene ────────────────────────────────────────────────────────────
+  # Basic sanity checks that apply to every file in the repo.
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-merge-conflict
+        name: Git | Check for unresolved merge conflict markers
+
+      - id: check-added-large-files
+        name: Format | Check for accidentally staged large files
+
+      - id: end-of-file-fixer
+        name: Format | Ensure all files end with a newline
+
+      - id: trailing-whitespace
+        name: Format | Remove trailing whitespace
+
+      - id: mixed-line-ending
+        name: Format | Normalize line endings to LF
+        args: [--fix=lf]
+
+      - id: check-yaml
+        name: YAML | Validate syntax
+        # Ansible files use Jinja2 templating ({{ var }}) which is not valid
+        # standard YAML — they are validated by ansible-lint instead.
+        exclude: ^ansible/
+
+  # ─── Secret detection ────────────────────────────────────────────────────────
+  # Scans every commit for accidentally included secrets, tokens, or credentials.
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.0
+    hooks:
+      - id: gitleaks
+        name: GitLeaks | Scan for secrets and credentials
+
+  # ─── Ansible ─────────────────────────────────────────────────────────────────
+  # Lints all Ansible roles, playbooks, and task files.
+  # On success it writes a sorted violation report to .aid/ and deletes the raw file.
+  - repo: https://github.com/ansible/ansible-lint
+    rev: v26.3.0
+    hooks:
+      - id: ansible-lint
+        name: Ansible | Linting files and generate sorted report
+        entry: bash -c 'ansible-lint -vv --format=pep8 2>/dev/null | sed "s/\x1b\[[0-9;]*m//g" > .aid/ansible-lint-report.txt; RC=${PIPESTATUS[0]}; python3 .aid/sort_lint_report.py; [ "$RC" -eq 1 ] && exit 1 || exit 0'
+        pass_filenames: false
+        files: ^ansible/
+
+  # ─── Shell scripts ───────────────────────────────────────────────────────────
+  # Static analysis for shell scripts — catches common bugs and unsafe patterns.
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.11.0.1
+    hooks:
+      - id: shellcheck
+        name: Shell | Lint scripts (shellcheck)
+        files: ./
+
+  # ─── Justfile ────────────────────────────────────────────────────────────────
+  # Checks that the justfile is correctly formatted.
+  # Requires just to be installed: https://github.com/casey/just
+  - repo: local
+    hooks:
+      - id: just-fmt
+        name: Just | Formatting (just --fmt)
+        language: system
+        entry: just --fmt --check --unstable
+        files: ^justfile$
+        pass_filenames: false

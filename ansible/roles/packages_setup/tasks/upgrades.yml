@@ -1,0 +1,32 @@
+---
+- name: Upgrade apt packages
+  ansible.builtin.apt:
+    upgrade: "{{ packages_setup_apt_upgrade_mode }}"
+  when:
+    - packages_setup_system_upgrade
+    - ansible_facts.pkg_mgr == "apt"
+
+- name: Upgrade dnf packages
+  ansible.builtin.dnf: # noqa: package-latest
+    name: "*"
+    state: latest
+    update_cache: true
+  when:
+    - packages_setup_system_upgrade
+    - ansible_facts.pkg_mgr == "dnf"
+
+- name: Upgrade yum packages
+  ansible.builtin.dnf: # noqa: package-latest
+    name: "*"
+    state: latest
+    update_cache: true
+  when:
+    - packages_setup_system_upgrade
+    - ansible_facts.pkg_mgr == "yum"
+
+- name: Update flatpak apps
+  ansible.builtin.command: "flatpak update --system -y"
+  changed_when: false
+  when:
+    - packages_setup_flatpak_enable
+    - packages_setup_flatpak_update

@@ -1,0 +1,13 @@
+---
+packages_setup_flatpak_enable: true
+packages_setup_flatpak_update: true
+
+packages_setup_flatpak_package: flatpak
+packages_setup_flatpak_remote_name: flathub
+packages_setup_flatpak_remote_url: https://flathub.org/repo/flathub.flatpakrepo
+
+packages_setup_flatpak_apps_enable: true
+packages_setup_flatpak_apps:
+  - com.valvesoftware.Steam
+  - app.zen_browser.zen
+  - dev.vencord.Vesktop

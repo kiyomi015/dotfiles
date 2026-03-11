@@ -1,0 +1,15 @@
+---
+packages_setup_aur_enable: true
+packages_setup_aur_helper_install: true
+
+packages_setup_aur_helper_candidates:
+  - paru
+  - yay
+
+packages_setup_aur_packages:
+  - wallust
+  - quickshell
+  - sway-notification-center
+  - wlogout
+  - rofi-wayland
+  - ghostty

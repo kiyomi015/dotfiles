@@ -1,0 +1,49 @@
+---
+- name: Check dotfiles source path
+  ansible.builtin.stat:
+    path: "{{ dotfiles_setup_dotfiles_source }}"
+  register: dotfiles_setup_source_stat
+  when: dotfiles_setup_dotfiles_source | length > 0
+
+- name: Determine dotfiles init method
+  ansible.builtin.set_fact:
+    dotfiles_setup_use_repo: "{{ dotfiles_setup_dotfiles_repo | length > 0 }}"
+    dotfiles_setup_use_source: >-
+      {{
+        (dotfiles_setup_dotfiles_repo | length == 0)
+        and (dotfiles_setup_dotfiles_source | length > 0)
+        and (dotfiles_setup_source_stat is defined and dotfiles_setup_source_stat.stat.exists)
+      }}
+
+- name: Fail when no dotfiles repo or source is available
+  ansible.builtin.fail:
+    msg: >-
+      Set dotfiles_setup_dotfiles_repo to a git URL or ensure dotfiles_setup_dotfiles_source exists at {{ dotfiles_setup_dotfiles_source }}.
+  when:
+    - dotfiles_setup_dotfiles_apply
+    - not dotfiles_setup_use_repo
+    - not dotfiles_setup_use_source
+
+- name: Check chezmoi installed
+  ansible.builtin.command: "command -v chezmoi"
+  register: dotfiles_setup_chezmoi_path
+  changed_when: false
+  failed_when: dotfiles_setup_chezmoi_path.rc != 0
+
+- name: Check existing chezmoi source
+  ansible.builtin.stat:
+    path: "{{ dotfiles_setup_chezmoi_source_dir }}"
+  register: dotfiles_setup_chezmoi_source_stat
+
+- name: Check existing chezmoi config
+  ansible.builtin.stat:
+    path: "{{ dotfiles_setup_chezmoi_config_file }}"
+  register: dotfiles_setup_chezmoi_config_stat
+
+- name: Check source chezmoi config
+  ansible.builtin.stat:
+    path: "{{ dotfiles_setup_dotfiles_source }}/.chezmoi.toml"
+  register: dotfiles_setup_source_config_stat
+  when:
+    - dotfiles_setup_use_source
+    - dotfiles_setup_chezmoi_seed_config_from_source

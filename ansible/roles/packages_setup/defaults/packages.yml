@@ -40,6 +40,8 @@ packages_setup_packages_common:
     - golang
   editors:
     - neovim
+  fonts:
+    - ttf-jetbrains-mono-nerd
   shell:
     - zsh
     - tmux
@@ -79,6 +81,7 @@ packages_setup_packages_common_all: >-
     + packages_setup_packages_common.filesystem
     + packages_setup_packages_common.build
     + packages_setup_packages_common.editors
+    + packages_setup_packages_common.fonts
     + packages_setup_packages_common.shell
     + (packages_setup_packages_common.desktop_wayland if packages_setup_hyprland_stack_enable else [])
   }}
@@ -88,12 +91,15 @@ packages_setup_package_name_map:
   Debian:
     fd: fd-find
     netcat: netcat-openbsd
+    ttf-jetbrains-mono-nerd: [] # no Nerd Font package; bootstrap.sh installs from GitHub
   Ubuntu:
     fd: fd-find
     netcat: netcat-openbsd
+    ttf-jetbrains-mono-nerd: [] # no Nerd Font package; bootstrap.sh installs from GitHub
   Fedora:
     fd: fd-find
     dnsutils: bind-utils
+    ttf-jetbrains-mono-nerd: [] # no Nerd Font package; bootstrap.sh installs from GitHub
     netcat: nmap-ncat
     build-essential:
       - gcc

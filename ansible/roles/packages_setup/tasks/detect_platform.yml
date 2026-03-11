@@ -4,6 +4,23 @@
     packages_setup_bootstrap_os: "{{ ansible_distribution }}"
     packages_setup_bootstrap_pkg_mgr: "{{ ansible_facts.pkg_mgr }}"
 
+- name: Check for OSTree boot marker (Silverblue, Bazzite, Universal Blue)
+  ansible.builtin.stat:
+    path: /run/ostree-booted
+  register: packages_setup_ostree_marker
+
+- name: Check for transactional-update (openSUSE MicroOS / Aeon)
+  ansible.builtin.command: "which transactional-update"
+  register: packages_setup_transactional_update_check
+  changed_when: false
+  failed_when: false
+
+- name: Set immutable OS flag
+  ansible.builtin.set_fact:
+    packages_setup_bootstrap_is_immutable: >-
+      {{ packages_setup_ostree_marker.stat.exists
+         or packages_setup_transactional_update_check.rc == 0 }}
+
 - name: Set Ghostty package check command
   ansible.builtin.set_fact:
     packages_setup_ghostty_pkg_check_cmd: >-

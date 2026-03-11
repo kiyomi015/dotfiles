@@ -1,6 +1,6 @@
 [user]
-  name = {{ .git_name | quote }}
-  email = {{ .git_email | quote }}
+  name = {{ (or (index . "git_name") "Your Name") | quote }}
+  email = {{ (or (index . "git_email") "you@example.com") | quote }}
 
 [core]
   editor = vim

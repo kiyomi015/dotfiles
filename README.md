@@ -33,7 +33,7 @@ just bootstrap
 
 ## Before you run
 
-Edit `.chezmoi.toml` with your identity:
+Edit `home/.chezmoi.toml` with your identity:
 
 ```toml
 [data]
@@ -41,7 +41,7 @@ git_name  = "Your Name"
 git_email = "you@example.com"
 ```
 
-This populates `~/.gitconfig` via the template in `dot_gitconfig.tmpl`.
+This populates `~/.gitconfig` via the template in `home/dot_gitconfig.tmpl`.
 
 ## Common commands
 
@@ -54,8 +54,8 @@ chezmoi apply         # re-apply dotfiles only, no ansible
 ## Adding a dotfile
 
 ```sh
-just dotfiles-add ~/.config/something
-just dotfiles-push
+chezmoi add ~/.config/something
+git add home/ && git commit
 ```
 
 ## Adding a system package
@@ -80,7 +80,7 @@ just bootstrap -- -e packages_setup_hyprland_stack_enable=false
 
 ## VS Code extensions
 
-Add extension IDs (one per line) to `dot_config/Code/User/extensions.txt`. They are installed automatically by `bootstrap.sh` when VS Code is present.
+Add extension IDs (one per line) to `home/dot_config/Code/User/extensions.txt`. They are installed automatically by `home/bootstrap.sh` when VS Code is present.
 
 ## Distro support
 

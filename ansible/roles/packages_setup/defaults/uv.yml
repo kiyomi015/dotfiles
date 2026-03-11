@@ -1,3 +1,0 @@
----
-packages_setup_uv_install: true
-packages_setup_uv_install_path: "{{ packages_setup_bootstrap_home }}/.local/bin/uv"

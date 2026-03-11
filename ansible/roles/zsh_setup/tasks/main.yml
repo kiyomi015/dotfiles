@@ -32,7 +32,7 @@
   ansible.builtin.debug:
     msg: >-
       zsh not found in PATH. On immutable systems, the package install requires a reboot
-      to take effect. Reboot, then re-run `just zsh` to set it as the default shell.
+      to take effect. Reboot, then re-run `just bootstrap` to set it as the default shell.
   when:
     - zsh_setup_is_immutable
     - zsh_setup_zsh_path.rc != 0

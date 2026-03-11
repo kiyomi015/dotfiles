@@ -12,22 +12,24 @@ Personal Linux desktop setup. One repo — chezmoi manages config files, Ansible
 
 ## Prerequisites
 
-- `ansible` (or `uvx ansible-playbook` if using uv)
 - `just`
 - `chezmoi`
 - `git`
+- `curl`
 
 ## Bootstrap
 
-Clone this repo somewhere — the location doesn't matter — then:
+Clone this repo, run `install.sh` to get uv + ansible, then let `just` do the rest:
 
 ```sh
 git clone git@github.com:kiyomi015/dotfiles.git ~/dotfiles
 cd ~/dotfiles
+./install.sh
 just bootstrap
 ```
 
-That runs ansible (packages → zsh → dotfiles) and applies chezmoi. On subsequent machines or re-runs, the same command is idempotent.
+`install.sh` is idempotent — safe to re-run, skips what is already installed.
+`just bootstrap` runs ansible (packages → zsh → dotfiles) and applies chezmoi. Also idempotent.
 
 ## Before you run
 
@@ -45,11 +47,8 @@ This populates `~/.gitconfig` via the template in `dot_gitconfig.tmpl`.
 
 ```sh
 just bootstrap        # full run — packages, zsh, dotfiles
-just packages         # packages only
-just zsh              # zsh setup only
-just dotfiles         # dotfiles only (chezmoi apply)
-just dotfiles-apply   # chezmoi apply without ansible
 just check            # dry-run with diff
+chezmoi apply         # re-apply dotfiles only, no ansible
 ```
 
 ## Adding a dotfile

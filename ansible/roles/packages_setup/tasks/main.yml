@@ -17,9 +17,6 @@
 - name: Install Ghostty
   ansible.builtin.include_tasks: install_ghostty.yml
 
-- name: Install user tooling
-  ansible.builtin.include_tasks: user_tooling.yml
-
 - name: Install flatpak apps
   ansible.builtin.include_tasks: flatpak_apps.yml
 
